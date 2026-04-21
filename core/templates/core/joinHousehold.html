@@ -1,0 +1,23 @@
+<!-- core/templates/core/join_household.html -->
+{% extends "core/base.html" %}
+
+{% block content %}
+<div class="max-w-md mx-auto bg-white p-8 rounded shadow">
+    <h2 class="text-2xl font-bold mb-6">Join a Household</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-6">
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="id_invite_code">
+                Invite Code
+            </label>
+            {{ form.invite_code }}
+            {% if form.invite_code.errors %}
+                <p class="text-red-500 text-xs italic">{{ form.invite_code.errors.0 }}</p>
+            {% endif %}
+        </div>
+        <button type="submit" class="w-full bg-indigo-600 text-white py-2 px-4 rounded hover:bg-indigo-700">
+            Join Household
+        </button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+<!-- Announcements -->
+<div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-3 rounded shadow-sm">
+    <div class="flex justify-between items-start">
+        <h3 class="font-bold text-lg text-gray-800">{{ announcement.title }}</h3>
+        <span class="text-xs text-gray-500">{{ announcement.created_at|date:"M d" }}</span>
+    </div>
+    <p class="text-gray-700 mt-1">{{ announcement.content }}</p>
+    {% if announcement.link %}
+        <a href="{{ announcement.link }}" target="_blank" class="text-indigo-600 text-sm hover:underline mt-2 inline-block">🔗 {{ announcement.link|truncatechars:40 }}</a>
+    {% endif %}
+    <p class="text-xs text-gray-500 mt-2">Posted by {{ announcement.author.username }}</p>
+</div>

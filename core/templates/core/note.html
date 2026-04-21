@@ -1,0 +1,7 @@
+<div class="border-b border-gray-200 py-3">
+    <div class="flex justify-between items-start">
+        <span class="font-semibold text-indigo-600">{{ note.author.username }}</span>
+        <span class="text-xs text-gray-500">{{ note.created_at|date:"M d, g:i A" }}</span>
+    </div>
+    <p class="text-gray-800 mt-1">{{ note.content }}</p>
+</div>

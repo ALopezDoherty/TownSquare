@@ -1,0 +1,25 @@
+<!-- core/templates/core/create_household.html -->
+{% extends "core/base.html" %}
+
+{% block content %}
+<div class="max-w-md mx-auto bg-white p-8 rounded shadow">
+    <h2 class="text-2xl font-bold mb-6">Create a New Household</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-6">
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="id_name">
+                Household Name
+            </label>
+            <input type="text" name="name" id="id_name" 
+                   class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                   required>
+            {% if form.name.errors %}
+                <p class="text-red-500 text-xs italic">{{ form.name.errors.0 }}</p>
+            {% endif %}
+        </div>
+        <button type="submit" class="w-full bg-indigo-600 text-white py-2 px-4 rounded hover:bg-indigo-700">
+            Create Household
+        </button>
+    </form>
+</div>
+{% endblock %}

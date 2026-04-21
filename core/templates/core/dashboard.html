@@ -1,0 +1,127 @@
+<!-- core/templates/core/dashboard.html -->
+{% extends "core/base.html" %}
+
+{% block content %}
+<div class="bg-white p-6 rounded shadow">
+    <h1 class="text-3xl font-bold mb-4">Dashboard</h1>
+
+    {% if has_household %}
+        <p class="text-lg mb-2">Household: <span class="font-semibold">{{ household.name }}</span></p>
+        <p class="text-sm text-gray-600 mb-6">Invite Code: <code class="bg-gray-100 px-2 py-1 rounded">{{ household.invite_code }}</code></p>
+
+        <div class="border-t pt-4">
+            <h2 class="text-xl font-semibold mb-4">Notes & Announcements</h2>
+
+            <!-- HTMX FORM -->
+            <form hx-post="{% url 'create_note' %}"
+                  hx-target="#note-list"
+                  hx-swap="afterbegin"
+                  class="mb-6">
+                {% csrf_token %}
+                <div class="flex gap-2">
+                    <textarea name="content"
+                              placeholder="What's on your mind?"
+                              class="flex-1 p-2 border rounded focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                              rows="2"
+                              required></textarea>
+                    <button type="submit"
+                            class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 h-fit">
+                        Post
+                    </button>
+                </div>
+            </form>
+
+            <!-- WHERE NEW NOTES APPEAR -->
+            <div id="note-list" class="space-y-2">
+                {% for note in household.notes.all %}
+                    {% include "core/note.html" with note=note %}
+                {% empty %}
+                    <p class="text-gray-500 italic">No notes yet. Be the first to post!</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Announcements Section -->
+        <div class="bg-yellow-50 p-4 rounded-lg mb-6">
+            <h2 class="text-xl font-bold mb-3 flex items-center">
+                📢 Announcements
+                <button onclick="document.getElementById('announcement-form').classList.toggle('hidden')" 
+                        class="ml-3 text-sm bg-yellow-200 px-3 py-1 rounded hover:bg-yellow-300">+ New</button>
+            </h2>
+            
+            <!-- Hidden form toggled by button -->
+            <div id="announcement-form" class="hidden mb-4">
+                <form hx-post="{% url 'create_announcement' %}"
+                    hx-target="#announcement-list"
+                    hx-swap="afterbegin">
+                    {% csrf_token %}
+                    <input type="text" name="title" placeholder="Title" class="w-full p-2 border rounded mb-2" required>
+                    <textarea name="content" placeholder="What's the announcement?" class="w-full p-2 border rounded mb-2" rows="3" required></textarea>
+                    <input type="url" name="link" placeholder="Optional link (https://...)" class="w-full p-2 border rounded mb-2">
+                    <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">Post Announcement</button>
+                    <button type="button" onclick="this.closest('div').classList.add('hidden')" class="ml-2 text-gray-600">Cancel</button>
+                </form>
+            </div>
+            
+            <div id="announcement-list" class="space-y-2">
+                {% for announcement in household.announcements.all %}
+                    {% include "core/_announcement.html" with announcement=announcement %}
+                {% empty %}
+                    <p class="text-gray-500 italic">No announcements yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+    {% else %}
+        <div class="text-center py-8">
+            <p class="text-xl mb-6">You're not part of a household yet.</p>
+            <a href="{% url 'createHousehold' %}" class="inline-block bg-indigo-600 text-white py-2 px-4 rounded mr-4 hover:bg-indigo-700">Create Household</a>
+            <a href="{% url 'joinHousehold' %}" class="inline-block bg-gray-200 text-gray-800 py-2 px-4 rounded hover:bg-gray-300">Join Existing</a>
+        </div>
+    {% endif %}
+
+        <!-- Floating Note Button & Form -->
+        <div class="fixed bottom-4 left-4 z-10">
+            <button onclick="document.getElementById('note-panel').classList.toggle('hidden')"
+                    class="bg-indigo-600 text-white rounded-full w-14 h-14 flex items-center justify-center shadow-lg hover:bg-indigo-700 text-2xl">
+                +
+            </button>
+            
+            <div id="note-panel" class="hidden absolute bottom-16 left-0 bg-white p-4 rounded-lg shadow-xl w-80 border">
+                <form hx-post="{% url 'create_note' %}"
+                    hx-target="#sticky-notes-container"
+                    hx-swap="afterbegin"
+                    hx-on::after-request="this.reset(); document.getElementById('note-panel').classList.add('hidden')">
+                    {% csrf_token %}
+                    <textarea name="content" placeholder="Quick note or request..." class="w-full p-2 border rounded mb-2" rows="3" required></textarea>
+                    
+                    <div class="mb-2">
+                        <label class="flex items-center text-sm">
+                            <input type="checkbox" name="is_sticky" value="true" class="mr-2"> Sticky this note
+                        </label>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <label class="block text-sm font-medium mb-1">Assign to (optional):</label>
+                        <select name="assigned_to" multiple class="w-full p-2 border rounded">
+                            {% for member in household.members.all %}
+                                <option value="{{ member.user.id }}">{{ member.user.username }}</option>
+                            {% endfor %}
+                        </select>
+                        <p class="text-xs text-gray-500">Hold Ctrl/Cmd to select multiple</p>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <label class="block text-sm font-medium mb-1">Expires (optional):</label>
+                        <input type="datetime-local" name="expires_at" class="w-full p-2 border rounded">
+                    </div>
+                    
+                    <div class="flex justify-end space-x-2">
+                        <button type="button" onclick="document.getElementById('note-panel').classList.add('hidden')" class="px-3 py-1 text-gray-600">Cancel</button>
+                        <button type="submit" class="bg-indigo-600 text-white px-3 py-1 rounded">Post</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+</div>
+{% endblock %}
