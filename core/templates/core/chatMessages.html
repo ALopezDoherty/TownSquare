@@ -1,0 +1,12 @@
+<!-- core/templates/core/chatmessages.html -->
+{% for msg in messages %}
+<div class="flex flex-col">
+    <div class="flex items-baseline">
+        <span class="font-semibold text-indigo-600">{{ msg.sender.username }}</span>
+        <span class="text-xs text-gray-500 ml-2">{{ msg.timestamp|date:"g:i A" }}</span>
+    </div>
+    <p class="text-gray-800 break-words">{{ msg.content }}</p>
+</div>
+{% empty %}
+<p class="text-gray-500 italic">No messages yet. Say hello!</p>
+{% endfor %}

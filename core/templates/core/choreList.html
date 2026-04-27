@@ -1,0 +1,22 @@
+{% if chores %}
+    <div class="space-y-3">
+        {% for chore in chores %}
+            <div class="bg-white border rounded-lg p-4 shadow-sm">
+                <div class="flex justify-between items-start">
+                    <h3 class="font-semibold text-gray-800">{{ chore.title }}</h3>
+                    <span class="text-xs text-gray-500">
+                        Due: {{ chore.due_date|date:"M d, Y, g:i A" }}
+                    </span>
+                </div>
+                {% if chore.description %}
+                    <p class="text-gray-600 text-sm mt-1">{{ chore.description }}</p>
+                {% endif %}
+                <p class="text-xs text-indigo-600 mt-2">
+                    Assigned to: {{ chore.assigned_to.username|default:"Unassigned" }}
+                </p>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p class="text-gray-500 italic">No chores yet. Click "+ Add Chore" to create one.</p>
+{% endif %}

@@ -1,12 +1,33 @@
-<!-- Announcements -->
-<div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-3 rounded shadow-sm">
-    <div class="flex justify-between items-start">
-        <h3 class="font-bold text-lg text-gray-800">{{ announcement.title }}</h3>
-        <span class="text-xs text-gray-500">{{ announcement.created_at|date:"M d" }}</span>
+<div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-3 rounded shadow-sm relative" id="announcement-{{ announcement.id }}">
+    <!-- Top-right buttons -->
+    {% if request.user == announcement.author %}
+    <div class="absolute top-2 right-2 flex space-x-1">
+        <button class="text-blue-400 hover:text-blue-600 p-1"
+                hx-get="{% url 'edit_announcement' announcement.id %}"
+                hx-target="#announcement-{{ announcement.id }}"
+                hx-swap="outerHTML"
+                title="Edit">
+            ✎
+        </button>
+        <button class="text-red-400 hover:text-red-600 p-1"
+                hx-delete="{% url 'delete_announcement' announcement.id %}"
+                hx-target="#announcement-{{ announcement.id }}"
+                hx-swap="outerHTML"
+                hx-confirm="Delete this announcement?"
+                title="Delete">
+            ✕
+        </button>
     </div>
-    <p class="text-gray-700 mt-1">{{ announcement.content }}</p>
-    {% if announcement.link %}
-        <a href="{{ announcement.link }}" target="_blank" class="text-indigo-600 text-sm hover:underline mt-2 inline-block">🔗 {{ announcement.link|truncatechars:40 }}</a>
     {% endif %}
-    <p class="text-xs text-gray-500 mt-2">Posted by {{ announcement.author.username }}</p>
+
+    <!-- Content -->
+    <div class="pr-10">
+        <h3 class="font-bold text-lg text-gray-800">{{ announcement.title }}</h3>
+        <span class="text-xs text-gray-500">{{ announcement.created_at|date:"M d, Y" }}</span>
+        <p class="text-gray-700 mt-1">{{ announcement.content }}</p>
+        {% if announcement.link %}
+            <a href="{{ announcement.link }}" target="_blank" class="text-indigo-600 text-sm hover:underline mt-2 inline-block">🔗 {{ announcement.link|truncatechars:40 }}</a>
+        {% endif %}
+        <p class="text-xs text-gray-500 mt-2">Posted by {{ announcement.author.username }}</p>
+    </div>
 </div>

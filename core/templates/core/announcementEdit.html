@@ -1,0 +1,72 @@
+{% load static %}
+<form id="edit-form-{{ announcement.id }}" class="space-y-2">
+    {% csrf_token %}
+    <input type="text" name="title" value="{{ announcement.title }}" class="w-full p-1 border rounded">
+    <textarea name="content" class="w-full p-1 border rounded" rows="3">{{ announcement.content }}</textarea>
+    <input type="url" name="link" value="{{ announcement.link|default:'' }}" placeholder="Optional link" class="w-full p-1 border rounded">
+    <div class="flex space-x-2">
+        <button type="button"
+                id="save-btn-{{ announcement.id }}"
+                class="bg-indigo-600 text-white px-3 py-1 rounded text-sm">
+            Save
+        </button>
+        <button type="button"
+                onclick="location.reload()"
+                class="text-gray-600 text-sm">
+            Cancel
+        </button>
+    </div>
+</form>
+
+<script>
+(function() {
+    // Helper to get CSRF cookie (define only once, but safe to re‑define)
+    function getCookie(name) {
+        let value = null;
+        if (document.cookie && document.cookie !== '') {
+            document.cookie.split(';').forEach(c => {
+                const trimmed = c.trim();
+                if (trimmed.startsWith(name + '=')) {
+                    value = decodeURIComponent(trimmed.substring(name.length + 1));
+                }
+            });
+        }
+        return value;
+    }
+
+    // Attach click handler to the Save button
+    const saveBtn = document.getElementById('save-btn-{{ announcement.id }}');
+    if (saveBtn) {
+        saveBtn.addEventListener('click', function() {
+            const form = document.getElementById('edit-form-{{ announcement.id }}');
+            if (!form) return;
+
+            const formData = new FormData(form);
+            const csrftoken = getCookie('csrftoken');
+            
+            fetch("{% url 'edit_announcement' announcement.id %}", {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Network error');
+                return response.text();
+            })
+            .then(html => {
+                const card = document.getElementById('announcement-{{ announcement.id }}');
+                if (card) {
+                    card.outerHTML = html;
+                }
+            })
+            .catch(error => {
+                console.error('Save failed:', error);
+                alert('Save failed. Please try again.');
+            });
+        });
+    }
+})();
+</script>

@@ -1,14 +1,24 @@
-<!-- Sticky Notes-->
- <div class="bg-white border-2 border-indigo-300 rounded-lg p-3 shadow-md w-64 flex-shrink-0">
-    <div class="flex justify-between">
-        <span class="font-semibold text-indigo-600">{{ note.author.username }}</span>
-        <span class="text-xs text-gray-500">{{ note.created_at|date:"g:i A" }}</span>
+<!-- core/templates/core/_sticky_note.html -->
+<div class="sticky-note bg-yellow-100 border-l-4 border-yellow-400 rounded-lg p-3 shadow-md w-64 flex-shrink-0 relative max-h-48 overflow-y-auto"
+     id="note-{{ note.id }}">
+    <button class="absolute top-1 right-1 text-gray-500 hover:text-red-600 text-lg leading-none"
+            hx-delete="{% url 'delete_note' note.id %}"
+            hx-target="#note-{{ note.id }}"
+            hx-swap="outerHTML"
+            hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+            hx-confirm="Delete this note?">
+        &times;
+    </button>
+    <p class="text-gray-800 pr-6 whitespace-normal break-words">{{ note.content }}</p>
+    <div class="text-xs text-gray-500 mt-2">
+        <span>{{ note.author.username }}</span>
+        {% if note.expires_at %}
+            <span class="ml-2 text-red-500">Expires {{ note.expires_at|date:"M d" }}</span>
+        {% endif %}
     </div>
-    <p class="text-gray-800 mt-1">{{ note.content }}</p>
     {% if note.assigned_to.exists %}
-        <p class="text-xs text-gray-500 mt-1">Assigned: {% for user in note.assigned_to.all %}{{ user.username }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
-    {% endif %}
-    {% if note.expires_at %}
-        <p class="text-xs text-red-500 mt-1">Expires: {{ note.expires_at|date:"M d, g:i A" }}</p>
+        <div class="text-xs text-indigo-600 mt-1">
+            Assigned: {% for user in note.assigned_to.all %}{{ user.username }}{% if not forloop.last %}, {% endif %}{% endfor %}
+        </div>
     {% endif %}
 </div>

@@ -1,127 +1,290 @@
 <!-- core/templates/core/dashboard.html -->
+<!-- core/templates/core/dashboard.html -->
 {% extends "core/base.html" %}
 
 {% block content %}
-<div class="bg-white p-6 rounded shadow">
-    <h1 class="text-3xl font-bold mb-4">Dashboard</h1>
+<div class="max-w-7xl mx-auto">
+    <div class="bg-white p-6 rounded shadow">
+        <h1 class="text-3xl font-bold mb-4">Dashboard</h1>
 
-    {% if has_household %}
-        <p class="text-lg mb-2">Household: <span class="font-semibold">{{ household.name }}</span></p>
-        <p class="text-sm text-gray-600 mb-6">Invite Code: <code class="bg-gray-100 px-2 py-1 rounded">{{ household.invite_code }}</code></p>
-
-        <div class="border-t pt-4">
-            <h2 class="text-xl font-semibold mb-4">Notes & Announcements</h2>
-
-            <!-- HTMX FORM -->
-            <form hx-post="{% url 'create_note' %}"
-                  hx-target="#note-list"
-                  hx-swap="afterbegin"
-                  class="mb-6">
-                {% csrf_token %}
-                <div class="flex gap-2">
-                    <textarea name="content"
-                              placeholder="What's on your mind?"
-                              class="flex-1 p-2 border rounded focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                              rows="2"
-                              required></textarea>
-                    <button type="submit"
-                            class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 h-fit">
-                        Post
-                    </button>
-                </div>
-            </form>
-
-            <!-- WHERE NEW NOTES APPEAR -->
-            <div id="note-list" class="space-y-2">
-                {% for note in household.notes.all %}
-                    {% include "core/note.html" with note=note %}
-                {% empty %}
-                    <p class="text-gray-500 italic">No notes yet. Be the first to post!</p>
-                {% endfor %}
-            </div>
-        </div>
-
-        <!-- Announcements Section -->
-        <div class="bg-yellow-50 p-4 rounded-lg mb-6">
-            <h2 class="text-xl font-bold mb-3 flex items-center">
-                📢 Announcements
-                <button onclick="document.getElementById('announcement-form').classList.toggle('hidden')" 
-                        class="ml-3 text-sm bg-yellow-200 px-3 py-1 rounded hover:bg-yellow-300">+ New</button>
-            </h2>
-            
-            <!-- Hidden form toggled by button -->
-            <div id="announcement-form" class="hidden mb-4">
-                <form hx-post="{% url 'create_announcement' %}"
-                    hx-target="#announcement-list"
-                    hx-swap="afterbegin">
-                    {% csrf_token %}
-                    <input type="text" name="title" placeholder="Title" class="w-full p-2 border rounded mb-2" required>
-                    <textarea name="content" placeholder="What's the announcement?" class="w-full p-2 border rounded mb-2" rows="3" required></textarea>
-                    <input type="url" name="link" placeholder="Optional link (https://...)" class="w-full p-2 border rounded mb-2">
-                    <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">Post Announcement</button>
-                    <button type="button" onclick="this.closest('div').classList.add('hidden')" class="ml-2 text-gray-600">Cancel</button>
-                </form>
-            </div>
-            
-            <div id="announcement-list" class="space-y-2">
-                {% for announcement in household.announcements.all %}
-                    {% include "core/_announcement.html" with announcement=announcement %}
-                {% empty %}
-                    <p class="text-gray-500 italic">No announcements yet.</p>
-                {% endfor %}
-            </div>
-        </div>
-
-    {% else %}
-        <div class="text-center py-8">
-            <p class="text-xl mb-6">You're not part of a household yet.</p>
-            <a href="{% url 'createHousehold' %}" class="inline-block bg-indigo-600 text-white py-2 px-4 rounded mr-4 hover:bg-indigo-700">Create Household</a>
-            <a href="{% url 'joinHousehold' %}" class="inline-block bg-gray-200 text-gray-800 py-2 px-4 rounded hover:bg-gray-300">Join Existing</a>
-        </div>
-    {% endif %}
-
-        <!-- Floating Note Button & Form -->
-        <div class="fixed bottom-4 left-4 z-10">
-            <button onclick="document.getElementById('note-panel').classList.toggle('hidden')"
-                    class="bg-indigo-600 text-white rounded-full w-14 h-14 flex items-center justify-center shadow-lg hover:bg-indigo-700 text-2xl">
-                +
+        {% if has_household %}
+            <p class="text-lg mb-2">Household: <span class="font-semibold">{{ household.name }}</span></p>
+            <div class="flex items-center space-x-2 mb-6">
+                <span class="text-sm text-gray-600">Invite Code:</span>
+                <code id="invite-code" class="bg-gray-100 px-2 py-1 rounded text-sm">{{ household.invite_code }}</code>
+            <button onclick="copyInviteCode()" class="text-gray-500 hover:text-indigo-600 focus:outline-none" title="Copy invite code">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 8.25V6a2.25 2.25 0 0 0-2.25-2.25H6A2.25 2.25 0 0 0 3.75 6v8.25A2.25 2.25 0 0 0 6 16.5h2.25m8.25-8.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-7.5A2.25 2.25 0 0 1 8.25 18v-1.5m8.25-8.25h-6a2.25 2.25 0 0 0-2.25 2.25v6" />
+                </svg>
             </button>
-            
-            <div id="note-panel" class="hidden absolute bottom-16 left-0 bg-white p-4 rounded-lg shadow-xl w-80 border">
+            </div>
+
+            <a href="{% url 'scheduler' %}" class="inline-block mb-4 text-indigo-600 hover:text-indigo-800 font-medium">
+                📅 Household Scheduler →
+            </a>
+
+            <div class="border-t pt-4">
+                <h2 class="text-xl font-semibold mb-4">Notes &amp; Announcements</h2>
+            </div>
+
+            <!-- Announcements Section -->
+            <div class="bg-yellow-50 p-4 rounded-lg mb-6">
+                <h2 class="text-xl font-bold mb-3 flex items-center">
+                    📢 Announcements
+                    <button onclick="document.getElementById('announcement-form').classList.toggle('hidden')" 
+                            class="ml-3 text-sm bg-yellow-200 px-3 py-1 rounded hover:bg-yellow-300">+ New</button>
+                </h2>
+                
+                <!-- Hidden form toggled by button -->
+                <div id="announcement-form" class="hidden mb-4">
+                    <form hx-post="{% url 'create_announcement' %}"
+                          hx-target="#announcement-list"
+                          hx-swap="afterbegin"
+                          hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                          hx-on::after-request="
+                            this.reset(); 
+                            this.querySelectorAll('input, textarea').forEach(el => el.value = '');
+                            document.getElementById('announcement-form').classList.add('hidden')">
+                        {% csrf_token %}
+                        <input type="text" name="title" placeholder="Title" class="w-full p-2 border rounded mb-2" required>
+                        <textarea name="content" placeholder="What's the announcement?" class="w-full p-2 border rounded mb-2" rows="3" required></textarea>
+                        <input type="url" name="link" placeholder="Optional link (https://...)" class="w-full p-2 border rounded mb-2">
+                        <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">Post Announcement</button>
+                        <button type="button" onclick="this.closest('div').classList.add('hidden')" class="ml-2 text-gray-600">Cancel</button>
+                    </form>
+                </div>
+                
+                <div id="announcement-list" class="space-y-2">
+                    {% for announcement in household.announcements.all %}
+                        {% include "core/announcement.html" with announcement=announcement %}
+                    {% empty %}
+                        <p class="text-gray-500 italic">No announcements yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Sticky Notes Bar -->
+            <div class="fixed bottom-0 left-0 right-0 bg-gray-100 border-t border-gray-300 p-3 z-10">
+                <div class="flex items-start">
+                    <!-- Floating Add Button -->
+                    <button onclick="document.getElementById('sticky-form').classList.toggle('hidden')"
+                            class="bg-indigo-600 text-white rounded-full w-10 h-10 flex items-center justify-center shadow-lg hover:bg-indigo-700 text-xl mr-3 flex-shrink-0">
+                        +
+                    </button>
+                    
+                    <!-- Horizontally Scrollable Container for Stickies -->
+                    <div id="sticky-notes-container" class="flex space-x-3 overflow-x-auto whitespace-nowrap pb-1">
+                        {% for note in household.notes.all %}
+                            {% if note.is_sticky and not note.expires_at or note.expires_at > now %}
+                                {% include "core/StickyNote.html" with note=note %}
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hidden Form Panel -->
+            <div id="sticky-form" class="hidden absolute bottom-16 left-4 bg-white p-4 rounded-lg shadow-xl w-80 border z-20">
                 <form hx-post="{% url 'create_note' %}"
-                    hx-target="#sticky-notes-container"
-                    hx-swap="afterbegin"
-                    hx-on::after-request="this.reset(); document.getElementById('note-panel').classList.add('hidden')">
-                    {% csrf_token %}
-                    <textarea name="content" placeholder="Quick note or request..." class="w-full p-2 border rounded mb-2" rows="3" required></textarea>
-                    
-                    <div class="mb-2">
-                        <label class="flex items-center text-sm">
-                            <input type="checkbox" name="is_sticky" value="true" class="mr-2"> Sticky this note
-                        </label>
-                    </div>
-                    
-                    <div class="mb-2">
-                        <label class="block text-sm font-medium mb-1">Assign to (optional):</label>
-                        <select name="assigned_to" multiple class="w-full p-2 border rounded">
-                            {% for member in household.members.all %}
-                                <option value="{{ member.user.id }}">{{ member.user.username }}</option>
-                            {% endfor %}
+                              hx-target="#sticky-notes-container"
+                              hx-swap="beforeend"
+                              hx-on::after-request="this.reset(); document.getElementById('sticky-form').classList.add('hidden')">
+                            {% csrf_token %}
+                        <input type="hidden" name="is_sticky" value="true">
+                        <textarea name="content" placeholder="Write a sticky note..." class="w-full p-2 border rounded mb-2" rows="2" required></textarea>
+                        <div class="mb-2">
+                                <label class="block text-xs font-medium">Assign to (optional):</label>
+                                <select name="assigned_to" multiple class="w-full p-1 border rounded text-sm">
+                                    {% for member in household.members.all %}
+                                        <option value="{{ member.user.id }}">{{ member.user.username }}</option>
+                                    {% endfor %}
                         </select>
-                        <p class="text-xs text-gray-500">Hold Ctrl/Cmd to select multiple</p>
-                    </div>
-                    
+                        </div>
                     <div class="mb-2">
-                        <label class="block text-sm font-medium mb-1">Expires (optional):</label>
-                        <input type="datetime-local" name="expires_at" class="w-full p-2 border rounded">
+                                <label class="block text-xs font-medium">Expires (optional):</label>
+                                <input type="datetime-local" name="expires_at" class="w-full p-1 border rounded text-sm">
                     </div>
-                    
                     <div class="flex justify-end space-x-2">
-                        <button type="button" onclick="document.getElementById('note-panel').classList.add('hidden')" class="px-3 py-1 text-gray-600">Cancel</button>
-                        <button type="submit" class="bg-indigo-600 text-white px-3 py-1 rounded">Post</button>
+                                <button type="button" onclick="document.getElementById('sticky-form').classList.add('hidden')" class="px-3 py-1 text-sm">Cancel</button>
+                                <button type="submit" class="bg-indigo-600 text-white px-3 py-1 rounded text-sm">Add</button>
                     </div>
                 </form>
             </div>
-        </div>
+
+            <!-- Add padding to body so content isn't hidden behind fixed bar -->
+            <style>
+                body {
+                    padding-bottom: 80px;
+                }
+            </style>
+
+            <!-- Chat Toggle Button (fixed right edge) -->
+            <button id="chat-toggle"
+                    class="fixed right-0 top-1/2 transform -translate-y-1/2 z-30 
+                           flex items-center justify-end
+                           bg-indigo-600 text-white rounded-l-full shadow-lg
+                           transition-all duration-300 ease-in-out
+                           hover:pl-4 hover:pr-6 hover:w-auto
+                           w-10 h-12 overflow-hidden"
+                    style="width: 2.5rem;"
+                    onclick="toggleChat()">
+                <svg id="chat-toggle-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+                </svg>
+            </button>
+
+            <!-- Chat Sidebar Panel -->
+            <div id="chat-sidebar"
+                 class="fixed right-0 top-0 h-full w-80 bg-white shadow-xl transform translate-x-full transition-transform duration-300 z-40 flex flex-col">
+                <!-- Header -->
+                <div class="p-4 border-b flex justify-between items-center bg-indigo-50">
+                    <h3 class="font-bold text-lg">Household Chat</h3>
+                    <button onclick="toggleChat()" class="text-gray-600 hover:text-gray-800 text-xl leading-none">&times;</button>
+                </div>
+
+                <!-- Messages Container -->
+                <div id="chat-messages"
+                     class="flex-1 overflow-y-auto p-4 pb-20 space-y-2"
+                     hx-get="{% url 'chat_messages' household.id %}"
+                     hx-trigger="load"
+                     hx-swap="innerHTML">
+                    <!-- Messages will be loaded here via HTMX -->
+                </div>
+                
+                <!-- Message Input -->
+                <div class="p-4 border-t">
+                    <form id="chat-form" onsubmit="sendMessage(event)">
+                        <div class="flex">
+                            <input type="text" id="chat-input" 
+                                   placeholder="Type a message..."
+                                   class="flex-1 p-2 border rounded-l focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                                   autocomplete="off">
+                            <button type="submit" 
+                                    class="bg-indigo-600 text-white px-4 py-2 rounded-r hover:bg-indigo-700">
+                                Send
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        {% else %}
+            <div class="text-center py-8">
+                <p class="text-xl mb-6">You're not part of a household yet.</p>
+                <a href="{% url 'createHousehold' %}" class="inline-block bg-indigo-600 text-white py-2 px-4 rounded mr-4 hover:bg-indigo-700">Create Household</a>
+                <a href="{% url 'joinHousehold' %}" class="inline-block bg-gray-200 text-gray-800 py-2 px-4 rounded hover:bg-gray-300">Join Existing</a>
+            </div>
+        {% endif %}
+    </div>
 </div>
+
+<!-- Copy invite code script -->
+<script>
+    function copyInviteCode() {
+        const code = document.getElementById('invite-code').innerText;
+        navigator.clipboard.writeText(code).then(() => {
+            alert('Invite code copied!');
+        });
+    }
+</script>
+
+<!-- Dynamic chat tab styling -->
+<style>
+    #chat-toggle {
+        width: 2.5rem;
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+    #chat-toggle:hover {
+        width: auto !important;
+        min-width: 5rem;
+        padding-right: 1rem;
+        padding-left: 1rem;
+    }
+    .chat-open #chat-toggle {
+        background-color: #6B7280; /* gray-500 */
+        color: white;
+    }
+    .chat-open #chat-toggle-icon {
+        transform: rotate(180deg);
+    }
+</style>
+
+<!-- Combined Chat & WebSocket logic -->
+<script>
+    let chatSocket = null;
+    const householdId = "{{ household.id }}";
+    let websocketInitialized = false;
+
+    function connectWebSocket() {
+        if (chatSocket && chatSocket.readyState === WebSocket.OPEN) return;
+        
+        const wsScheme = window.location.protocol === 'https:' ? 'wss' : 'ws';
+        chatSocket = new WebSocket(
+            wsScheme + '://' + window.location.host + '/ws/chat/' + householdId + '/'
+        );
+        
+        chatSocket.onmessage = function(e) {
+            const data = JSON.parse(e.data);
+            addMessageToChat(data);
+        };
+        
+        chatSocket.onclose = function(e) {
+            console.log('Chat socket closed, reconnecting in 5s');
+            setTimeout(connectWebSocket, 5000);
+        };
+        
+        chatSocket.onerror = function(e) {
+            console.error('Chat socket error');
+        };
+    }
+
+    function sendMessage(e) {
+        e.preventDefault();
+        const input = document.getElementById('chat-input');
+        const message = input.value.trim();
+        if (!message) return;
+        
+        if (chatSocket && chatSocket.readyState === WebSocket.OPEN) {
+            chatSocket.send(JSON.stringify({ 'message': message }));
+            input.value = '';
+        } else {
+            alert('Chat disconnected. Please refresh the page.');
+        }
+    }
+
+    function addMessageToChat(data) {
+        const container = document.getElementById('chat-messages');
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'flex flex-col';
+        messageDiv.innerHTML = `
+            <div class="flex items-baseline">
+                <span class="font-semibold text-indigo-600">${data.sender}</span>
+                <span class="text-xs text-gray-500 ml-2">${data.timestamp}</span>
+            </div>
+            <p class="text-gray-800 break-words">${data.message}</p>
+        `;
+        container.appendChild(messageDiv);
+        container.scrollTop = container.scrollHeight;
+    }
+
+        function toggleChat() {
+        const sidebar = document.getElementById('chat-sidebar');
+        const body = document.body;
+        sidebar.classList.toggle('translate-x-full');
+        body.classList.toggle('chat-open');
+        
+        const icon = document.getElementById('chat-toggle-icon');
+        if (!sidebar.classList.contains('translate-x-full')) {
+            // Chat is open -> arrow points right
+            icon.style.transform = 'rotate(180deg)';
+            if (!websocketInitialized) {
+                connectWebSocket();
+                websocketInitialized = true;
+            }
+        } else {
+            icon.style.transform = 'rotate(0deg)';
+        }
+    }
+    </script>
 {% endblock %}
